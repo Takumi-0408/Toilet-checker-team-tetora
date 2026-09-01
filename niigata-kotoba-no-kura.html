@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ことばの蔵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #1B2A41;
+    --paper: #F2ECDD;
+    --paper-2: #FCFAF3;
+    --ink: #2A2620;
+    --ink-soft: #6B6455;
+    --koi: #E2622B;
+    --koi-deep: #C24E1E;
+    --mist: #90A9BC;
+    --line: #D8CDB0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #24384F 0%, transparent 60%),
+      var(--night);
+    font-family: "Noto Sans JP", sans-serif;
+    color: var(--paper);
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px 64px;
+  }
+
+  .app { width: 100%; max-width: 900px; }
+
+  .masthead { margin-bottom: 26px; padding-left: 4px; }
+  .masthead .eyebrow { font-size: 13px; color: var(--mist); margin: 0 0 6px; }
+  .masthead h1 {
+    font-family: "Noto Serif JP", serif;
+    font-weight: 700;
+    font-size: 32px;
+    margin: 0 0 8px;
+  }
+  .masthead p {
+    font-size: 14px; color: var(--mist); margin: 0;
+    max-width: 60ch; line-height: 1.6;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 26px;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--koi) 0%, #C9A227 100%);
+  }
+
+  .card h2 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--line);
+    border-radius: 6px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--paper-2);
+  }
+
+  .drop-zone:hover { border-color: var(--koi); }
+  .drop-zone p { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+  .drop-zone .icon { font-size: 26px; }
+
+  #fileInput { display: none; }
+
+  .preview {
+    margin-top: 16px;
+  }
+
+  .preview img {
+    width: 100%;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    max-height: 260px;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .btn-row { margin-top: 18px; display: flex; gap: 8px; }
+
+  button {
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    border: none;
+    border-radius: 5px;
+    padding: 11px 18px;
+    cursor: pointer;
+  }
+
+  .btn-primary { background: var(--koi); color: #FFF7EF; flex: 1; }
+  .btn-primary:hover { background: var(--koi-deep); }
+  .btn-primary:disabled { background: #D9BBA9; cursor: progress; }
+
+  .btn-ghost {
+    background: transparent; color: var(--ink-soft);
+    border: 1.5px solid var(--line);
+  }
+
+  .section { margin-bottom: 18px; }
+  .section:last-child { margin-bottom: 0; }
+
+  .section .label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stamp {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid var(--koi);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8px; color: var(--koi-deep); font-weight: 700;
+  }
+
+  .section .content {
+    font-size: 15px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+
+  .content.placeholder { color: #B6AC93; font-size: 13.5px; }
+  .content.error { color: var(--koi-deep); font-size: 13.5px; }
+
+  .divider {
+    border-top: 1px dashed var(--line);
+    margin: 18px 0;
+  }
+
+  footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--mist);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="masthead">
+    <p class="eyebrow">にいがたデジコングランプリ2026・出品プロトタイプ</p>
+    <h1>ことばの蔵</h1>
+    <p>古い手紙や日記の写真を撮るだけで、AIが文字を読み取り、意味の分かりにくい方言や古い言い回しを現代語に訳します。祖父母の言葉を、そのまま次の世代へ。</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>写真をアップロード</h2>
+      <div class="drop-zone" id="dropZone">
+        <div class="icon">📷</div>
+        <p>クリックして写真を選択（手紙・日記・メモなど）</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="preview" id="previewWrap" style="display:none;">
+        <img id="previewImg" alt="アップロードされた画像のプレビュー">
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="readBtn" disabled>読み取って翻訳する</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>読み取り結果</h2>
+
+      <div class="section">
+        <p class="label"><span class="stamp">原</span>原文（読み取ったまま）</p>
+        <p class="content placeholder" id="originalText">まだ画像が読み込まれていません</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <p class="label"><span class="stamp">訳</span>現代語訳</p>
+        <p class="content placeholder" id="modernText">—</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <p class="label"><span class="stamp">解</span>方言・古い言い回しの解説</p>
+        <p class="content placeholder" id="notesText">—</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Powered by Claude &middot; 開発中のプロトタイプです</footer>
+</div>
+
+<script>
+  const dropZone = document.getElementById("dropZone");
+  const fileInput = document.getElementById("fileInput");
+  const previewWrap = document.getElementById("previewWrap");
+  const previewImg = document.getElementById("previewImg");
+  const readBtn = document.getElementById("readBtn");
+
+  const originalText = document.getElementById("originalText");
+  const modernText = document.getElementById("modernText");
+  const notesText = document.getElementById("notesText");
+
+  let base64Data = null;
+  let mediaType = null;
+
+  dropZone.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    mediaType = file.type;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      base64Data = result.split(",")[1];
+      previewImg.src = result;
+      previewWrap.style.display = "block";
+      readBtn.disabled = false;
+
+      originalText.textContent = "「読み取って翻訳する」を押してください";
+      originalText.className = "content placeholder";
+      modernText.textContent = "—";
+      modernText.className = "content placeholder";
+      notesText.textContent = "—";
+      notesText.className = "content placeholder";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function setLoading(isLoading) {
+    readBtn.disabled = isLoading;
+    readBtn.textContent = isLoading ? "読み取り中…" : "読み取って翻訳する";
+  }
+
+  function setError(message) {
+    originalText.textContent = message;
+    originalText.className = "content error";
+    modernText.textContent = "—";
+    modernText.className = "content placeholder";
+    notesText.textContent = "—";
+    notesText.className = "content placeholder";
+  }
+
+  readBtn.addEventListener("click", async () => {
+    if (!base64Data) return;
+
+    setLoading(true);
+    originalText.textContent = "読み取っています…";
+    originalText.className = "content placeholder";
+
+    const instruction = `あなたは新潟の方言と古い日本語の手書き文字に詳しい専門家です。添付された画像は、古い手紙や日記など手書きの文章です。
+
+次の3点を行い、必ず次のJSON形式のみで出力してください（説明文やコードブロックの記号は一切付けないでください）。
+
+{
+  "original": "画像から読み取れる文章をできるだけ忠実に書き起こしたもの",
+  "modern": "読み取った文章を、意味が伝わる自然な現代標準語に訳したもの",
+  "notes": "文中に含まれる新潟の方言や古い言い回し、独特な表現があれば、それぞれ簡潔に解説したもの。特になければ「特筆すべき方言表現は見当たりませんでした」と書く"
+}
+
+文字が一部読み取れない場合は、originalの該当箇所に（判読不能）と記載してください。`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "image", source: { type: "base64", media_type: mediaType, data: base64Data } },
+                { type: "text", text: instruction }
+              ]
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) throw new Error("API request failed");
+
+      const data = await response.json();
+      const raw = data.content.map(b => b.text || "").join("").trim();
+      const cleaned = raw.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+
+      originalText.textContent = parsed.original || "読み取れませんでした";
+      originalText.className = "content";
+      modernText.textContent = parsed.modern || "—";
+      modernText.className = "content";
+      notesText.textContent = parsed.notes || "—";
+      notesText.className = "content";
+    } catch (err) {
+      setError("読み取りに失敗しました。もう少しはっきり写った写真でもう一度お試しください。");
+    } finally {
+      setLoading(false);
+    }
+  });
+</script>
+
+</body>
+</html>
